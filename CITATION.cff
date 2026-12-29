@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Database Cost Strategist Agent"
+abstract: "Database Cost Strategist Agent: an open-source AI crew member. Job title: Database Cost Strategist. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits and lists the guards that stop surprise bills."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/database-cost-strategist-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "Database Cost Strategist AI agent"
+  - "free tier database"
+  - "database cost planning"
+  - "serverless database"
+  - "database cost strategist agent skill"
+  - "Claude Code skill"
+  - "AI crew member"
+  - "open-source AI agent"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
