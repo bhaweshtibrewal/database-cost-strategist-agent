@@ -1,5 +1,5 @@
 {
-  "description": "Database Cost Strategist Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits, lists the guards that stop surprise bills and plans the step past. Free under Apache-2.0.",
+  "description": "Database Cost Strategist Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits. Apache-2.0.",
   "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
   "topics": [
     "database",
@@ -18,7 +18,8 @@
     "cursor-skills",
     "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "open-source"
   ],
   "social_preview": "assets/social-preview.png"
 }
