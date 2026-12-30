@@ -19,9 +19,9 @@ Guard: move the health check to the app layer so it does not touch the database.
 ## 3. Past free
 
 Storage at 86 percent. Step for 70 percent: event logs make up 0.2 GB. Move them to a log store with 14 days kept.
-New share: 46 percent. The Database Engineer Agent adds an index the logs query used to need.
+New share: 46 percent. The Database Engineer Agent drops an index only the logs query needed.
 
-Growth adds about 0.03 GB a month, so 90 percent comes in about 14 months. Upgrade memo drafted early:
+Growth adds about 0.03 GB a month, so 90 percent comes in about 7 months. Upgrade memo drafted early:
 
 | Option | Billing model | Base price | Cost at 2x | Cost at 10x | Read on |
 |---|---|---|---|---|---|
