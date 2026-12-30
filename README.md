@@ -2,12 +2,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Database Cost Strategist Agent: Keep each app's data inside free plans with no surprise bills. A free, open-source AI agent skill from Xtarvrse Skills." width="100%">
+  <img src="assets/banner-light.png" alt="Database Cost Strategist Agent: Keep each app's data inside free plans with no surprise bills. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Database Cost Strategist Agent: AI agent skill
-
-**Keep each app's data inside free plans with no surprise bills**
 
 [![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/database-cost-strategist-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/database-cost-strategist-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/database-cost-strategist-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/database-cost-strategist-agent/SKILL.md)
 
