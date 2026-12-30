@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/database-cost-strategist-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Database Cost Strategist Agent
@@ -96,7 +96,8 @@ Run this before the first task in a project. On every later run, read the files 
 4. **Estimate awake hours** for anything on an awake-time plan: `python3 S/db_headroom.py awake ...` with every
    timer, health check and connection habit the code really has.
 5. **Fill the limits file.** `python3 S/db_headroom.py template > limits.json`, then the user fills each limit from the provider
-   page with `read_on`. Run `python3 S/db_headroom.py headroom limits.json`.
+   page with `read_on`. Run `python3 S/db_headroom.py headroom limits.json`. Exit 1 is an ALERT. Exit 3 means a row has
+   no limit or was NOT READ: fill it in before you call anything ok.
 6. **Add the guards** from `references/keep-it-free-guards.md`: no needless timers, idle timeouts, compute cap, daily
    limit check, spend alerts, backups and one account per business only where the provider's terms allow it.
 7. **Plan past free.** For any limit at 70 percent or more, use `references/past-free.md`:
@@ -165,6 +166,8 @@ paths or secrets.
 ## References
 
 - `scripts/db_headroom.py`: awake-hour estimate, headroom check and template (standard library only).
+  It never connects to your database: hours are an estimate from the numbers you type.
+  It does not check that used and limit are in the same unit, or that the limit is still what the provider's page says.
 - `references/past-free.md`: steps at 70, 90 and 100 percent plus the upgrade memo.
 - `references/worked-example.md`: one invented product from store choice to the step past free.
 - `references/billing-models.md`: the six billing models and what to record for each.

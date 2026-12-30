@@ -2,6 +2,16 @@
 
 All notable changes to Database Cost Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: `"warn": 70, "alert": 90` never warned, so 99 of 100 GB was ok. 70, 70% and 0.7 now mean the same, and a value that is no share is an error.
+- Fixed: `awake` with no timer, visits or held connections said "about 0 billed hours: ok". It now asks how the database wakes. Use `--wakes-per-day 0` when nothing does.
+- Fixed: with `--timer-minutes` and `--wakes-per-day` together the visits were dropped. Both are counted now, so your estimate can go up.
+- Fixed: a row with no `used` value counted as 0 and ok, and text such as "1,200" crashed the script. Such a row is NOT READ now and the others are still checked.
+- Fixed: `headroom` gave exit 0 when limits were missing or rows were unread. It now gives exit 3, and an empty, missing or broken file gives exit 2.
+- Fixed: `awake` printed ALERT with exit 0 between 90 and 100 percent. ALERT is exit 1 now, as in `headroom`.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

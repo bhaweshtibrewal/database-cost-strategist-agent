@@ -51,3 +51,72 @@ def test_headroom_states():
 
 def test_template_has_no_numbers():
     assert all(x["limit"] is None for x in db.TEMPLATE["limits"])
+
+
+# --- hard inputs that used to give a false "ok" ------------------------------------------------------------
+ROW = {"product": "a", "provider": "p", "billing": "storage", "used": 1, "limit": 100, "unit": "GB", "read_on": "2031-01-02"}
+
+
+def cli(cfg, name="l.json"):
+    import contextlib
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stderr(out):
+        f = pathlib.Path(d) / "l.json"
+        f.write_bytes(cfg if isinstance(cfg, bytes) else json.dumps(cfg).encode())
+        code = db.main(["headroom", str(f.parent / name)], out)
+    return code, out.getvalue()
+
+
+def awake(*args):
+    import contextlib
+    out = io.StringIO()
+    with contextlib.redirect_stderr(out):
+        try:
+            code = db.main(["awake", *args], out)
+        except SystemExit as e:
+            code = e.code
+    return code, out.getvalue()
+
+
+def test_warn_and_alert_written_as_percent():
+    for warn, alert in ((70, 90), ("70%", "90%"), (0.7, 0.9)):
+        code, out = cli({"warn": warn, "alert": alert, "limits": [dict(ROW, used=99)]})
+        assert code == 1 and "ALERT" in out, out
+    assert cli({"alert": 900, "limits": [ROW]})[0] == 2
+
+
+def test_awake_needs_to_know_what_wakes_the_database():
+    code, out = awake("--allowance", "150")
+    assert code == 2 and "say how the database wakes" in out, out
+    assert awake("--wakes-per-day", "0", "--allowance", "150")[0] == 0
+
+
+def test_timer_and_visits_are_added():
+    hours = db.awake_hours(timer_minutes=1440, wakes_per_day=40)["awake_hours"]
+    assert abs(hours - 41 * 6 / 60 * db.DAYS) < 0.01, hours
+
+
+def test_awake_at_alert_is_not_exit_0():
+    code, out = awake("--wakes-per-day", "46", "--allowance", "150")
+    assert "ALERT" in out and code == 1, out
+    for bad in (("--timer-minutes", "0"), ("--wakes-per-day", "-5"), ("--held-connections", "--allowance", "0"), ("--wakes-per-day", "nan")):
+        assert awake(*bad)[0] == 2, bad
+
+
+def test_a_value_that_is_not_a_number_is_not_read():
+    gone = {k: v for k, v in ROW.items() if k != "used"}
+    for row in (dict(ROW, used=None), dict(ROW, used="1,200"), gone, dict(ROW, used=-1), dict(ROW, limit="5 GB"), dict(ROW, limit=-1)):
+        code, out = cli({"limits": [ROW, row]})
+        assert code == 3 and "NOT READ" in out and "[      ok]" in out, out
+
+
+def test_missing_limits_and_empty_files_are_not_exit_0():
+    assert cli(db.TEMPLATE)[0] == 3
+    for cfg in ({"limits": []}, {}, [], b"nope"):
+        code, out = cli(cfg)
+        assert code == 2 and "error" in out, out
+    assert cli({"limits": [ROW]}, "missing.json")[0] == 2
+
+
+def test_limits_file_with_a_byte_order_mark_is_read():
+    assert cli(json.dumps({"limits": [ROW]}).encode("utf-8-sig"))[0] == 0
