@@ -1,0 +1,5 @@
+{"warn": 0.7, "alert": 0.9, "limits": [
+ {"product": "shop-app", "provider": "Provider A", "billing": "awake-hours", "scope": "per project", "used": 118, "limit": 150, "unit": "hours/month", "read_on": "2026-12-28"},
+ {"product": "shop-app", "provider": "Provider A", "billing": "storage", "scope": "per project", "used": 0.2, "limit": 0.5, "unit": "GB", "read_on": "2026-12-28"},
+ {"product": "blog", "provider": "Provider B", "billing": "operations", "scope": "per account", "used": 1.0, "limit": 10, "unit": "million requests/month", "read_on": "2026-12-28"}
+]}

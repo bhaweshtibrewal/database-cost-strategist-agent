@@ -1,25 +1,85 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Database Cost Strategist Agent: Keep each app's data inside free plans with no surprise bills. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Database Cost Strategist Agent: Keep each app's data inside free plans with no surprise bills. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Database Cost Strategist Agent: AI agent skill
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/database-cost-strategist-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/database-cost-strategist-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/database-cost-strategist-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/database-cost-strategist-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/database-cost-strategist-agent/SKILL.md)
+<h3>Find out before the month starts whether your free database will last it.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/database-cost-strategist-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of db_headroom.py: a job every 5 minutes keeps a free database awake all month, and an hourly job fits." width="100%"></picture></p>
 
 </div>
 
 **Database Cost Strategist Agent** (job title: Database Cost Strategist) is a free, open-source AI agent skill. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits and lists the guards that stop surprise bills. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>Every limit against your numbers</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Every limit against your numbers: a captured run" width="470">
+
+Each limit shows its share used and turns to a warning before it turns to an alert.
+
+<br clear="all">
+
+<h3>A step ready before you need it</h3>
+
+<img align="right" src="assets/row-2.svg" alt="A step ready before you need it: quoted from the worked example" width="470">
+
+At 86 percent it finds what fills the space and shows the share after a move.
+
+<br clear="all">
+
+<h3>Upgrade options priced at 10 times</h3>
+
+<img align="right" src="assets/row-3.svg" alt="Upgrade options priced at 10 times: quoted from the worked example" width="470">
+
+The memo compares plans at today's size, double and ten times, so the pick holds as you grow.
+
+<br clear="all">
+
+**What it won't do:** tracking bills across cloud services (use the [Cloud Cost Controller Agent](https://github.com/bhaweshtibrewal/cloud-cost-controller-agent)) or schema, index and query work (use the [Database Engineer Agent](https://github.com/bhaweshtibrewal/database-engineer-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+It helps you choose a data store per product that stays inside free plans, and plans the step past free:
+
+1. **Sort by billing model.** Awake time, storage, operations, transfer, users or projects, with scope, window and what happens at the limit.
+2. **Awake hours.** `db_headroom.py awake` estimates monthly awake hours from your real timers and connections.
+3. **Headroom.** `db_headroom.py headroom` checks every limit you read from provider pages, dated, with ok, WARN and ALERT.
+4. **Guards.** Code, operations and account guards against surprise bills.
+5. **Past free.** Clear steps at 70, 90 and 100 percent of a limit and an upgrade memo with costs at 2x and 10x today's use.
+6. **Exit plan.** One line per store: export format, dump time and what is vendor-specific.
+
+It never quotes a free allowance from memory and never upgrades or adds a card. Those are the owner's calls.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/database-cost-strategist-agent
+cd database-cost-strategist-agent/examples
+python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py awake --timer-minutes 5 --idle-suspend 5 --busy-minutes 1 --allowance 150
+python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py awake --timer-minutes 60 --idle-suspend 5 --busy-minutes 1 --allowance 150
+python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py headroom limits.json
+```
+
+</details>
 
 ## Quick install
 
@@ -45,18 +105,35 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
-It helps you choose a data store per product that stays inside free plans, and plans the step past free:
+## First run
 
-1. **Sort by billing model.** Awake time, storage, operations, transfer, users or projects, with scope, window and what happens at the limit.
-2. **Awake hours.** `db_headroom.py awake` estimates monthly awake hours from your real timers and connections.
-3. **Headroom.** `db_headroom.py headroom` checks every limit you read from provider pages, dated, with ok, WARN and ALERT.
-4. **Guards.** Code, operations and account guards against surprise bills.
-5. **Past free.** Clear steps at 70, 90 and 100 percent of a limit and an upgrade memo with costs at 2x and 10x today's use.
-6. **Exit plan.** One line per store: export format, dump time and what is vendor-specific.
+On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
+`.crew/database-cost-strategist-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
+defaults. It reads your database config and scheduled jobs, then asks the plan's free awake hours and idle timeout. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
+variable names.
 
-It never quotes a free allowance from memory and never upgrades or adds a card. Those are the owner's calls.
+## How it works
+
+1. The skill is one folder: `skills/database-cost-strategist-agent/SKILL.md`.
+2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
+3. It follows the written workflow step by step and asks only for what is missing.
+4. The skill is plain Markdown plus one standard-library Python script: no binary, no background process and no account.
+
+## Rules it follows
+
+From `SKILL.md`, word for word:
+
+- Work in short, plain sentences.
+- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
+- Never invent facts, numbers or quotes.
+
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
 
 ## When to use it
 
@@ -77,27 +154,10 @@ We have three small apps. Help me choose where each keeps its data so all stay o
 Our storage is at 86 percent of the free cap. Plan the next step and draft the upgrade memo with costs at 2x and 10x.
 ```
 
-## How it works
+</details>
 
-1. The skill is one folder: `skills/database-cost-strategist-agent/SKILL.md`.
-2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown plus one standard-library Python script: no binary, no background process and no account.
-
-## Rules it follows
-
-From `SKILL.md`, word for word:
-
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-
-## First run
-
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/database-cost-strategist-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your database config and scheduled jobs, then asks the plan's free awake hours and idle timeout. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -105,7 +165,7 @@ Database Cost Strategist Agent is one folder in the open Agent Skills format (`s
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install database-cost-strategist-agent@xtarvrse-skills` or copy `skills/database-cost-strategist-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install database-cost-strategist-agent@bhaweshtibrewal` or copy `skills/database-cost-strategist-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/database-cost-strategist-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -128,15 +188,20 @@ mkdir -p ~/.agents/skills && cp -R database-cost-strategist-agent/skills/databas
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Database Cost Strategist Agent?
 
-Database Cost Strategist Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits and lists the guards that stop surprise bills.
+Database Cost Strategist Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits and lists the guards that stop surprise bills.
 
 ### Is Database Cost Strategist Agent a Claude skill?
 
-Yes. Database Cost Strategist Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Database Cost Strategist Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Database Cost Strategist Agent work with ChatGPT and Gemini?
 
@@ -158,13 +223,18 @@ Run `npx skills add bhaweshtibrewal/database-cost-strategist-agent`. The other r
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install database-cost-strategist-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install database-cost-strategist-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -196,6 +266,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -209,7 +284,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -227,6 +302,8 @@ pip install skills-ref && agentskills validate skills/database-cost-strategist-a
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -246,4 +323,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Database Cost Strategist Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)

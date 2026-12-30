@@ -1,13 +1,13 @@
 ---
 name: database-cost-strategist-agent
 description: >-
-  Picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits, lists the guards that stop surprise bills and plans the step past free with 2x and 10x costs. Use when choosing a database for a new app, when a free database stops answering or before a cron job or launch that could break a free limit.
+  Use when you are choosing a database for a new product or when a free one is close to its limit: which free database should this app use, why did it stop answering mid-month, will this cron job push us over the free plan or we are at 85 percent of the storage cap and want to know what now. Estimates awake hours from your timers, checks every limit against your own numbers and plans the step past free with an exit route. Takes no provider figures on trust. Not for tracking bills across cloud services (use cloud-cost-controller-agent) or schema, index and query work (use database-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/database-cost-strategist-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Database Cost Strategist Agent
@@ -156,8 +156,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `database-cost-strategist-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/database-cost-strategist-agent and opens a pull request that adds the
-  text to `skills/database-cost-strategist-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/database-cost-strategist-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
