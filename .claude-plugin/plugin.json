@@ -1,7 +1,7 @@
 {
   "name": "database-cost-strategist-agent",
   "description": "Use when you are choosing a database for a new product or when a free one is close to its limit: which free database should this app use, why did it stop answering mid-month, will this cron job push us over the free plan or we are at 85 percent of the storage cap and want to know what now. Estimates awake hours from your timers, checks every limit against your own numbers and plans the step past free with an exit route. Takes no provider figures on trust. Not for tracking bills across cloud services (use cloud-cost-controller-agent) or schema, index and query work (use database-engineer-agent).",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
