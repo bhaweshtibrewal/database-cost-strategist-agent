@@ -23,22 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-**"Free" until when, and what happens that day?** Each provider counts something else: hours awake, rows looked at, queries. Give it
-your visits, your size and your timers:
-
-```text
-$ python3 scripts/db_headroom.py fit --visits-day 60 --gb 0.35 --gb-month 0.02 --timer-minutes 5 --kind postgres
-[     WARN] Supabase (postgres): storage GB at 70%, storage full in 8 months
-            quiet: PAUSED after 7 quiet days, a person has to press restore (possible for 1 year)
-            next step Pro: about 25.00 USD a month
-[TOO SMALL] Neon (postgres): compute hours at 183%, storage full in 32 months
-            next step Launch: about 19.48 USD a month
-```
-
-Shortened. Without the health check every 5 minutes the same app uses 40% of Neon's free hours: one line of code, 19 dollars a month.
-Ten providers, each with its link, read on 31 December 2026. Plans change: open the link of your pick before you decide. It sees
-only what you type: not peaks, tax or other apps in the same account.
-
 <h3>Every limit against your numbers</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Every limit against your numbers: a captured run" width="470">
@@ -67,6 +51,22 @@ The memo compares plans at today's size, double and ten times, so the pick holds
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+**"Free" until when, and what happens that day?** Each provider counts something else: hours awake, rows looked at, queries. Give it
+your visits, your size and your timers:
+
+```text
+$ python3 scripts/db_headroom.py fit --visits-day 60 --gb 0.35 --gb-month 0.02 --timer-minutes 5 --kind postgres
+[     WARN] Supabase (postgres): storage GB at 70%, storage full in 8 months
+            quiet: PAUSED after 7 quiet days, a person has to press restore (possible for 1 year)
+            next step Pro: about 25.00 USD a month
+[TOO SMALL] Neon (postgres): compute hours at 183%, storage full in 32 months
+            next step Launch: about 19.48 USD a month
+```
+
+Shortened. Without the health check every 5 minutes the same app uses 40% of Neon's free hours: one line of code, 19 dollars a month.
+Ten providers, each with its link, read on 31 December 2026. Plans change: open the link of your pick before you decide. It sees
+only what you type: not peaks, tax or other apps in the same account.
 
 1. **Which one.** Ten free plans against your visits, size, growth and timers: what runs out first and when.
 2. **That day.** Stopped, paused, slowed, deleted or billed: what each provider does at the limit and after a quiet month.
