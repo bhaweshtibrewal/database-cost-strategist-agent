@@ -4,8 +4,8 @@ Run `python3 S/db_headroom.py headroom limits.json` first. Act on the highest sh
 
 | Share used | Do this | Owner |
 |---|---|---|
-| 70 percent | Optimise: add the missing index, pool or close idle connections, archive rows older than the retention rule, move logs and analytics out of the main database | the team, with the Database Engineer Agent |
-| 90 percent | Split the workload (move files to object storage, logs to a log store, search to its own service) or write the upgrade memo now | the team, memo to the owner |
+| 70 percent | Optimise: add the missing index, pool or close idle connections, archive rows older than the retention rule, move logs and analytics out of the main database | you, with the Database Engineer Agent |
+| 90 percent | Split the workload (move files to object storage, logs to a log store, search to its own service) or write the upgrade memo now | you |
 | 100 percent | The provider throttles, pauses or refuses writes. Restore service first (archive, delete test data, raise the limit if the owner approves), then decide | the owner |
 
 ## Upgrade options: cost at 2x and 10x
@@ -27,3 +27,15 @@ For each paid option the user can see on the provider page today:
 - What optimising and splitting would buy (in weeks or percent).
 - Two or three options from the table, with one pick.
 - The decision goes to the owner. Nothing is upgraded or carded without their yes.
+
+## The way out, one line per store
+
+| Store | Take it with you | What you rebuild |
+|---|---|---|
+| Postgres (Neon, Supabase, Prisma, Render) | `pg_dump` | extensions, row rules, sign-in if the provider did it |
+| SQLite (Turso, D1) | an SQL dump or the file | the way your code connects |
+| Firestore, Convex, MongoDB | an export as JSON or its own format | queries, rules and live updates. The most work of all |
+| Redis | a list of keys and values | little, if the real data lives elsewhere |
+
+Try the dump once and write down how long it took. A database that stopped at its limit may refuse even the dump (Neon says so), so
+do not wait for that day.

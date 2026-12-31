@@ -2,6 +2,13 @@
 
 All notable changes to Database Cost Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `db_headroom.py fit` compares ten free database plans with your visits, size, growth and timers: what runs out first, when, what happens then and the first paid month.
+- New: `references/free-plans.md` and `references/providers.json`: Neon, Supabase, Turso, Cloudflare D1, Firestore, MongoDB Atlas, Prisma Postgres, Convex, Upstash and Render, each with its link. Read on 31 December 2026.
+- Changed: the agent names a product now and gives a first pick from three numbers.
+- Removed: `references/choosing-a-store.md`. The way out of each store moved to `references/past-free.md`.
+
 ## v0.4.1
 
 - Fixed: `"warn": 70, "alert": 90` never warned, so 99 of 100 GB was ok. 70, 70% and 0.7 now mean the same, and a value that is no share is an error.

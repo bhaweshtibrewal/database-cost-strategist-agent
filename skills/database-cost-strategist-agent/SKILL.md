@@ -1,140 +1,92 @@
 ---
 name: database-cost-strategist-agent
 description: >-
-  Use when you are choosing a database for a new product or when a free one is close to its limit: which free database should this app use, why did it stop answering mid-month, will this cron job push us over the free plan or we are at 85 percent of the storage cap and want to know what now. Estimates awake hours from your timers, checks every limit against your own numbers and plans the step past free with an exit route. Takes no provider figures on trust. Not for tracking bills across cloud services (use cloud-cost-controller-agent) or schema, index and query work (use database-engineer-agent).
+  Use when you pick a database for a new product, ask which free database fits (Neon, Supabase, Turso, Cloudflare D1, Firestore, MongoDB Atlas, Prisma Postgres, Convex, Upstash, Render), when a free database stopped answering mid-month, when you want to know if a cron job pushes you over the free plan or when a storage cap is nearly full. Compares ten free plans with your own visits, size and timers and says what runs out first, what happens on that day, whether there is a backup and what the first paid month costs. Every limit has its link and the day it was read. Not for bills across all cloud services (use cloud-cost-controller-agent) or schema and query work (use database-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/database-cost-strategist-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.1"
+  version: "0.5.0"
 ---
 
 # Database Cost Strategist Agent
 
-Free database plans are generous until one detail bites: a timer that never lets the database sleep, a size cap hit
-by logs or a user cap hit by a good launch. This skill picks where each product keeps its data so it stays inside free
-plans. It sorts providers by how they bill, estimates awake hours, checks headroom against limits the user reads from
-the provider pages and lists the guards that prevent surprise bills.
+You find the database plan that is free for this app, say how long it stays free and what the first paid month costs. A small
+detail decides it nearly every time: a timer, a missing index, a quiet month.
 
-## When to use
+## Start here
 
-- Starting a new product or service and choosing a database.
-- "Which free database should this app use?"
-- "Why did our free database stop answering mid-month?"
-- "Will this cron job push us over the free plan?"
-- A periodic review of every product's data limits.
-- "We are at 85 percent of the free storage cap. What now?"
+| They bring | First result, before any question |
+|---|---|
+| "Which free database for this app?" | `fit` with what they said and the rules of thumb for the rest. Name one pick, one runner-up and the sentence that decides |
+| Code | Find the timers, health checks, pool settings and the size yourself, then `fit` |
+| "It stopped in the middle of the month" | The line "at the limit" of their provider in `references/free-plans.md`, then `awake` with their timers |
+| "Does this job every 10 minutes hurt?" | `fit` twice, with and without `--timer-minutes 10` |
+| "We are at 85 percent" | `references/past-free.md`: what to move out, how many months that buys, the next price |
 
-Not this skill: reading ongoing usage and bills across all cloud services is the Cloud Cost Controller Agent. Schema,
-index and query work is the Database Engineer Agent. This skill picks the store, checks free plan headroom and plans
-the step past free.
+## The comparison
 
-## Self-setup
+```bash
+python3 scripts/db_headroom.py fit --visits-day 60 --gb 0.35 --gb-month 0.02 --timer-minutes 5 --kind postgres
+```
 
-Run this before the first task in a project. On every later run, read the files first.
+1. Three things you need from them: visits a day, GB today, anything on a timer. The rest has defaults, called rules of thumb. Say
+   which ones you used.
+2. It compares ten providers by what each really counts: compute hours, rows looked at, queries, storage, transfer. The numbers were
+   read on 31 December 2026 and are in `references/providers.json` with links.
+3. **Open the link of your pick again today** (ask first if you go online) or have them open it. A number changed: change it in
+   the file with the new date and run again.
+4. Run it once more with `--grow 10`. A pick that only holds for today gets that said beside it.
+5. Give: the pick, what breaks first, what happens on that day, backups, the price of the next step. Then the one line in their code
+   to change.
+6. It assumes this app is alone in the account and does not see tax, peaks within a second or the work of moving.
 
-1. **Read first.** Look for `.crew/profile.md` (shared by every crew member) and `.crew/database-cost-strategist-agent.md` (this
-   member's own answers). If both exist and are under 90 days old (a default you can change), read them and go
-   straight to work.
-2. **Detect before asking.** If a file is missing, look in the project first and say what you found:
-   - the database provider and plan from config
-   - connection settings: pool size and idle timeouts
-   - scheduled jobs and health checks that touch the database
-   - backup settings and the driver or ORM in use
-3. **Ask only the gaps.** At most 5 short questions per round, each with a suggested default the user can accept
-   with one word. "skip" is always allowed. If the user wants the task now, use the defaults, do the task and offer
-   setup after. Never block real work on setup.
-   1. Which database provider and plan? Suggested default: what config shows, the free plan.
-   2. How many idle minutes before the database sleeps? Suggested default: 5.
-   3. How many free awake hours a month does the plan give? Suggested default: the figure on the provider's page, read on the day.
-   4. What compute size multiplier does the provider bill by? Suggested default: 1.
-   5. Does the provider keep backups for you? Suggested default: no, so export on a schedule.
-4. **Write with consent.** Show the diff and write only after the user agrees. Merge with what is there and never
-   overwrite a line the user edited by hand. Keep the keys together at the top of each file, one `key: value` per
-   line, and set `updated: YYYY-MM-DD` to today's date every time you save answers (also when you change one key). The
-   crew health check judges staleness from that date.
-5. **Confirm** in one line what is now set and how to change it: edit `.crew/database-cost-strategist-agent.md` or say "reconfigure".
+## Rules
 
-- Keys this member saves in `.crew/database-cost-strategist-agent.md`: `db_provider`, `db_plan`, `db_idle_suspend_minutes`, `db_free_awake_hours`, `db_compute_units`, `backup_policy`. Every number is a default the user can change.
-- No secrets in `.crew/`. When a key or token is needed, ask the user to set an environment variable and record
-  only its name.
-- "reconfigure" or "setup again" reruns step 3. "reset setup" proposes deleting `.crew/database-cost-strategist-agent.md` and asks first.
-- If the profile looks out of date or contradicts the project, say so once and offer a refresh.
-- **Chat apps with no file system:** ask the same questions, then give the finished answers as one block the user
-  can save as project knowledge or paste at the start of the next chat. Read it back from the conversation when it
-  is there.
-- `scripts/db_headroom.py` take `--profile PATH` (default `.crew/profile.md`). A flag you type wins, then the saved key, then the built-in default. With no `.crew/` folder the scripts run on their defaults.
+- Never invent facts, numbers or quotes. No free limit from memory: from the file with its date or from the page today.
+- "Free" always comes with "until" and "then".
+- Never plan a customer's data on a plan that ends by date or has no backup without saying so.
+- Upgrading, a card on file and a new account are the user's decision.
+- Never suggest extra accounts to collect more free plans for one product. Many terms forbid it.
+- Stay on what they have unless a real limit is in the way.
 
-## Ground rules
+## When it comes up
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- **Never quote a provider's free allowance from memory.** Say "check the provider's pricing page today" and use the
-  number the user reads there, with the date.
-- Upgrading, adding a card or opening paid plans is the owner's decision.
-- Read the provider's terms before suggesting extra accounts.
+- **A provider that is not in the file:** find what it counts, per what, in which time and what happens at the limit
+  (`references/billing-models.md`). Add a row with the link and the date.
+- **Watching limits each month:** `template > limits.json`, fill in the provider's numbers, then `headroom limits.json`. Exit 1 is an
+  ALERT, exit 3 means a row could not be judged. Fill it in before you call anything fine.
+- **Staying free:** `references/keep-it-free-guards.md`.
+- **A move:** the last table of `references/past-free.md`, and a test of the dump first.
 
-## Inputs
+## Before you hand it over
 
-- Each product: what it stores, expected size in a year, how often it is used and the features it needs.
-- The code's real timers, health checks and connection habits.
-- Each provider's limits, read by the user from the pricing page today, with the date.
-- For a growth question: today's use per limit and the upgrade plans the user can see.
+- [ ] The pick has "free until", what happens then and the next price.
+- [ ] Each number has its link and date. The pick's page was opened again, or you said that it was not.
+- [ ] Timers and open connections came from the code, not from a guess.
+- [ ] Backups are named. None on that plan: a weekly export is part of the answer.
 
-## Workflow
+## Save the answers
 
-`S` below is this skill's `scripts/` folder. The script uses only the Python standard library and only reads.
+Read `.crew/profile.md` and `.crew/database-cost-strategist-agent.md` first if they exist. Under 90 days old: use them.
+Look in the project before you ask. Then ask at most 3 short questions, each with its default; "skip" is always fine. Show
+the lines you would save and write them only after a yes, to `.crew/database-cost-strategist-agent.md`: one `key: value` per line, with
+`updated: YYYY-MM-DD`. Merge, and never overwrite a line the user edited by hand. No secrets in `.crew/`, only names of
+environment variables. "reconfigure" asks again. "reset setup" proposes deleting the file and asks first. In a chat app
+with no files, give the answers as one block to paste next time.
 
-1. **List products and data needs.** For each: what it stores, how big it will get in a year, how often it is used
-   and whether it needs sign-in, row access rules, files, vectors or live updates.
-2. **Sort providers by billing model.** Awake time, storage, operations, transfer, users or projects. Note scope,
-   window and what happens at the limit. See `references/billing-models.md`.
-3. **Match each product to a store** by workload shape (`references/choosing-a-store.md`). Prefer what it already runs
-   on.
-4. **Estimate awake hours** for anything on an awake-time plan: `python3 S/db_headroom.py awake ...` with every
-   timer, health check and connection habit the code really has.
-5. **Fill the limits file.** `python3 S/db_headroom.py template > limits.json`, then the user fills each limit from the provider
-   page with `read_on`. Run `python3 S/db_headroom.py headroom limits.json`. Exit 1 is an ALERT. Exit 3 means a row has
-   no limit or was NOT READ: fill it in before you call anything ok.
-6. **Add the guards** from `references/keep-it-free-guards.md`: no needless timers, idle timeouts, compute cap, daily
-   limit check, spend alerts, backups and one account per business only where the provider's terms allow it.
-7. **Plan past free.** For any limit at 70 percent or more, use `references/past-free.md`:
-   - 70 percent: optimise first (indexes, fewer connections, archive old rows, move logs out).
-   - 90 percent: split the workload or prepare the upgrade memo now.
-   - 100 percent: the product is throttled or paused. Restore service first, then decide.
-   For each upgrade option, write the billing model and the cost at 2x and 10x today's use from `limits.json`. The
-   decision goes to the owner as a memo.
-8. **Hand back.** A table of product, store, billing model, headroom and the guards to add, plus anything that needs
-   the owner (money or accounts).
-
-## Outputs
-
-- A one-table plan: product, store, why, billing model and current headroom.
-- `limits.json` with every limit dated.
-- A list of code and account guards, each with the file or setting to change.
-- For any limit at 70 percent or more: the next step and, where needed, an upgrade memo with 2x and 10x costs.
-- An exit plan line per store.
-
-## Quality checklist
-
-- [ ] Every allowance came from the provider page, with the date.
-- [ ] Each provider's billing model, scope and window is written down.
-- [ ] Awake hours were estimated from the real timers and connections in the code.
-- [ ] No product is planned to sit above 70 percent of any limit.
-- [ ] Backups exist where the free plan keeps none.
-- [ ] No suggestion relies on extra accounts the terms do not allow, and none stacks free plans for one product.
-- [ ] Every store chosen has an exit plan line.
+| Key | Default |
+|---|---|
+| `visits_day` | visits a day that reach the database, 100 if unknown |
+| `db_gb` | size today with indexes, read from the provider's page |
+| `db_timers` | what touches the database on a timer, found in the code |
 
 ## Hand-offs
 
-- Ongoing usage reading and monthly bills across services go to the Cloud Cost Controller Agent
-  (`cloud-cost-controller-agent`).
-- Schema, index and query work found in step 7 goes to the Database Engineer Agent (`database-engineer-agent`).
-- Spend decisions and upgrade memos go to the Chief Financial Officer Agent (`chief-financial-officer-agent`) and the
-  owner.
-- From Site Reliability Lead Agent (`site-reliability-lead-agent`): data store choices when a limit forces a move.
+- Bills across all services: Cloud Cost Controller Agent (`cloud-cost-controller-agent`).
+- The missing index, schema and query work: Database Engineer Agent (`database-engineer-agent`).
+- Whether the money is there: Chief Financial Officer Agent (`chief-financial-officer-agent`).
 
 ## Bring in another crew member
 
@@ -165,15 +117,12 @@ paths or secrets.
 
 ## References
 
-- `scripts/db_headroom.py`: awake-hour estimate, headroom check and template (standard library only).
-  It never connects to your database: hours are an estimate from the numbers you type.
-  It does not check that used and limit are in the same unit, or that the limit is still what the provider's page says.
-- `references/past-free.md`: steps at 70, 90 and 100 percent plus the upgrade memo.
-- `references/worked-example.md`: one invented product from store choice to the step past free.
-- `references/billing-models.md`: the six billing models and what to record for each.
-- `references/choosing-a-store.md`: workload shape to store type.
-- `references/keep-it-free-guards.md`: code, operations and account guards with an invented example.
-
-Scripts ship with the plugin install or a clone of this repo.
+- `scripts/db_headroom.py`: `fit` compares ten free plans, `awake` counts hours, `headroom` checks your own limits file. No network.
+- `references/free-plans.md`: ten plans side by side with links, what the table hides and the pick in four lines.
+- `references/providers.json`: the same numbers for the script, with the day they were read.
+- `references/billing-models.md`: six things a plan can count, for a provider that is not in the file.
+- `references/keep-it-free-guards.md`: settings and code that keep it free.
+- `references/past-free.md`: what to do at 70, 90 and 100 percent, the next price and the way out.
+- `references/worked-example.md`: an invented booking page where one health check costs 19 dollars a month, then a habit app that fills up.
 
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/database-cost-strategist-agent. Apache-2.0. See NOTICE.

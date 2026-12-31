@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
-"""Free-tier database headroom: estimate awake hours and check every data limit against your own numbers.
+"""Which free database holds and for how long. What the first paid month costs. Also: awake hours and your own limits.
 
+  python3 db_headroom.py fit --visits-day 400 --gb 0.2 --gb-month 0.05 --timer-minutes 10
+  python3 db_headroom.py fit --visits-day 400 --gb 0.2 --grow 10 --kind postgres     the same at 10 times the visits
   python3 db_headroom.py awake --timer-minutes 15 --idle-suspend 5 --busy-minutes 1 --allowance 150
   python3 db_headroom.py awake --wakes-per-day 40 --idle-suspend 5 --busy-minutes 2 --compute-units 0.5 --allowance 150
   python3 db_headroom.py awake --held-connections --idle-suspend 5 --allowance 150
   python3 db_headroom.py headroom limits.json          share used per limit, ok / WARN / ALERT
   python3 db_headroom.py template > limits.json        an empty limits file to fill
 
-No provider numbers are built in. Take every allowance from the pricing page the provider publishes, on the day you fill it.
+`fit` reads references/providers.json: limits and prices from each provider's own page, with the link and the day they were
+read. Open the link again before you decide. `headroom` uses only numbers you fill in.
 Standard library only. Read only.
 
 Exit codes: 0 fine, 1 when anything is at ALERT, 2 on bad input or an empty limits file, 3 when a limit is missing or
 a row could not be read.
 
+`fit` does not see: tax, several apps in one account, traffic inside Convex, peaks inside a second or the time to move.
 It does NOT see: your database. Hours are an estimate from the numbers you type, and wakes are assumed not to overlap.
 It does not check that used and limit are in the same unit.
 """
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import math
+import pathlib
 import sys
 
 DAYS = 30.44  # average days in a month
@@ -81,6 +87,77 @@ def level(share: float, warn: float, alert: float) -> str:
         if share >= edge:
             return name
     return "ok"
+
+
+PROVIDERS = pathlib.Path(__file__).resolve().parent.parent / "references" / "providers.json"
+WORDS = {"cu_hours": "compute hours", "gb": "storage GB", "out_gb": "GB sent out", "users": "users a month", "rows_read": "rows read",
+         "rows_written": "rows written", "docs_read": "documents read", "docs_written": "documents written",
+         "queries": "queries", "visits": "function calls"}
+
+
+def month_use(a, grow=1.0) -> dict:
+    """What the app uses in a month, in every unit a provider may count."""
+    visits = a.visits_day * grow
+    ticks = 24 * 60 / a.timer_minutes if a.timer_minutes else 0
+    calls = (visits + ticks) * DAYS
+    return {"visits": calls, "queries": calls * a.queries, "rows_read": calls * a.rows_read, "rows_written": calls * a.rows_written,
+            "docs_read": calls * a.docs_read, "docs_written": calls * a.rows_written, "out_gb": visits * DAYS * a.out_kb / 1e6,
+            "users": a.users * grow, "gb": a.gb * grow, "per_day": visits}
+
+
+def awake_share(a, visits_day, sleep_minutes) -> float:
+    """Part of the day the database is awake: visits come at random over 24 hours and may overlap, a timer comes on top."""
+    if a.held_connections:
+        return 1.0
+    window = a.busy_minutes + sleep_minutes
+    by_timer = min(1.0, window / a.timer_minutes) if a.timer_minutes else 0.0
+    return 1 - (1 - by_timer) * math.exp(-visits_day * window / (24 * 60))
+
+
+def fit(providers, a, grow=1.0) -> list[dict]:
+    use = month_use(a, grow)
+    rows = []
+    for p in providers:
+        mine = dict(use)
+        if "cu_hours" in p["free"]:
+            mine["cu_hours"] = 24 * DAYS * p["smallest_cu"] * awake_share(a, use["per_day"], p["sleep_minutes"])
+        shares = {m: mine[m] / {"day": DAYS, "week": DAYS / 7}.get(per, 1) / free for m, (free, per) in p["free"].items()}
+        worst = max(shares, key=shares.get)
+        months = None
+        if a.gb_month > 0:
+            months = max(0.0, (p["free"]["gb"][0] - mine["gb"]) / (a.gb_month * grow))
+        pay, cost = p["paid"], None
+        if pay.get("base") is not None:
+            cost = pay["base"] + sum(max(0, mine[m] - free) * price for m, (free, price) in pay["over"].items())
+            if any(mine[m] > cap for m, cap in pay.get("caps", {}).items()):
+                cost = None
+        rows.append({"p": p, "worst": worst, "share": shares[worst], "months": months, "cost": cost,
+                     "state": "ENDS" if p.get("ends_days") else "TOO SMALL" if shares[worst] > 1 else level(shares[worst], 0.7, 0.9)})
+    order = {"ok": 0, "WARN": 1, "ALERT": 2, "TOO SMALL": 3, "ENDS": 4}
+    return sorted(rows, key=lambda r: (order[r["state"]], "needs" in r["p"], r["cost"] is None, r["cost"] or 0, r["share"]))
+
+
+def print_fit(data, a, out, today) -> int:
+    chosen = [p for p in data["providers"] if a.kind in (None, p["kind"])]
+    use = month_use(a, a.grow)
+    age = (today - datetime.date.fromisoformat(data["read_on"])).days
+    print(f"Your app{f' at {a.grow:g} times the size' if a.grow != 1 else ''}: {use['per_day']:,.0f} visits a day, "
+          f"{use['queries']:,.0f} queries, {use['rows_read']:,.0f} rows read a month, {use['gb']:g} GB", file=out)
+    rows = fit(chosen, a, a.grow)
+    for r in rows:
+        p = r["p"]
+        full = "" if r["months"] is None else " storage full now" if r["months"] == 0 else f" storage full in {r['months']:.0f} months" if r["months"] < 60 else ""
+        cost = p["paid"].get("why", "") if r["cost"] is None else f"about {r['cost']:,.2f} USD a month" if r["cost"] >= 0.01 else "nothing yet, it bills by use"
+        if r["cost"] is None and p["paid"].get("caps"):
+            cost = "too small as well"
+        print(f"\n[{r['state']:>9}] {p['name']} ({p['kind']}): {WORDS[r['worst']]} at {r['share']:.0%}{',' + full if full else ''}", file=out)
+        print(f"            quiet: {p['quiet']}\n            at the limit: {p['at_limit']}\n            backups: {p['backups']}", file=out)
+        print(f"            next step {p['paid']['name']}: {cost}" + (f"\n            needs: {p['needs']}" if p.get("needs") else ""), file=out)
+        print(f"            {p['link']}", file=out)
+    print(f"\n{len(rows)} providers compared, numbers read on {data['read_on']}" +
+          (f". That is {age} DAYS AGO: open each link before you trust a line" if age > 60 else ". Open the link of your choice again before you decide") +
+          ". One app alone in the account is assumed.", file=out)
+    return 0 if any(r["state"] in ("ok", "WARN") for r in rows) else 1
 
 
 def number(v) -> bool:
@@ -182,10 +259,35 @@ def main(argv=None, out=sys.stdout) -> int:
     h = sub.add_parser("headroom")
     h.add_argument("config")
     sub.add_parser("template")
+    f = sub.add_parser("fit")
+    f.add_argument("--visits-day", type=zero_or_more, required=True, help="page views or calls a day that reach the database")
+    f.add_argument("--gb", type=zero_or_more, required=True, help="data today, with indexes")
+    f.add_argument("--gb-month", type=zero_or_more, default=0.0, help="growth in GB a month")
+    f.add_argument("--timer-minutes", type=zero_or_more, help="a job or health check touches the database every N minutes")
+    f.add_argument("--held-connections", action="store_true", help="the app keeps idle connections open (a normal server with a pool does)")
+    f.add_argument("--queries", type=zero_or_more, default=5.0, help="queries per visit (our rule of thumb: 5)")
+    f.add_argument("--rows-read", type=zero_or_more, default=200.0, help="rows SCANNED per visit, not returned (rule of thumb: 200)")
+    f.add_argument("--docs-read", type=zero_or_more, default=20.0, help="documents returned per visit (rule of thumb: 20)")
+    f.add_argument("--rows-written", type=zero_or_more, default=2.0, help="rows written per visit, with one index (rule of thumb: 2)")
+    f.add_argument("--out-kb", type=zero_or_more, default=20.0, help="KB the database sends per visit (rule of thumb: 20)")
+    f.add_argument("--busy-minutes", type=zero_or_more, default=1.0)
+    f.add_argument("--users", type=zero_or_more, default=0.0, help="signed-in users a month, if the provider does the sign-in")
+    f.add_argument("--grow", type=zero_or_more, default=1.0, help="the same app this many times bigger")
+    f.add_argument("--kind", choices=["postgres", "sqlite", "documents", "key-value"])
     args = p.parse_args(argv)
     if args.cmd == "template":
         print(json.dumps(TEMPLATE, indent=2), file=out)
         return 0
+    if args.cmd == "fit":
+        try:
+            if not args.visits_day and not args.gb or not args.grow:
+                raise ValueError("nothing to compare: --visits-day and --gb are both 0, or --grow is 0")
+            if args.timer_minutes == 0:
+                raise ValueError("--timer-minutes must be above 0. Leave it out when nothing runs on a timer")
+            return print_fit(json.loads(read_text(PROVIDERS)), args, out, datetime.date.today())
+        except (OSError, ValueError, KeyError) as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 2
     if args.cmd == "awake":
         try:
             r = awake_hours(args.timer_minutes, args.wakes_per_day, args.idle_suspend, args.busy_minutes,

@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/database-cost-strategist-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/database-cost-strategist-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,22 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Database Cost Strategist Agent** (job title: Database Cost Strategist) is a free, open-source AI agent skill. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits and lists the guards that stop surprise bills. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**"Free" until when, and what happens that day?** Each provider counts something else: hours awake, rows looked at, queries. Give it
+your visits, your size and your timers:
+
+```text
+$ python3 scripts/db_headroom.py fit --visits-day 60 --gb 0.35 --gb-month 0.02 --timer-minutes 5 --kind postgres
+[     WARN] Supabase (postgres): storage GB at 70%, storage full in 8 months
+            quiet: PAUSED after 7 quiet days, a person has to press restore (possible for 1 year)
+            next step Pro: about 25.00 USD a month
+[TOO SMALL] Neon (postgres): compute hours at 183%, storage full in 32 months
+            next step Launch: about 19.48 USD a month
+```
+
+Shortened. Without the health check every 5 minutes the same app uses 40% of Neon's free hours: one line of code, 19 dollars a month.
+Ten providers, each with its link, read on 31 December 2026. Plans change: open the link of your pick before you decide. It sees
+only what you type: not peaks, tax or other apps in the same account.
 
 <h3>Every limit against your numbers</h3>
 
@@ -52,16 +68,14 @@ The memo compares plans at today's size, double and ten times, so the pick holds
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-It helps you choose a data store per product that stays inside free plans, and plans the step past free:
+1. **Which one.** Ten free plans against your visits, size, growth and timers: what runs out first and when.
+2. **That day.** Stopped, paused, slowed, deleted or billed: what each provider does at the limit and after a quiet month.
+3. **The next price.** The first paid step for your numbers, today and at ten times the size.
+4. **Awake hours.** What a timer or an open connection does to a plan that counts hours.
+5. **Your own limits file.** ok, WARN or ALERT for each limit you filled in.
+6. **The way out.** How to take the data with you, tried before you need it.
 
-1. **Sort by billing model.** Awake time, storage, operations, transfer, users or projects, with scope, window and what happens at the limit.
-2. **Awake hours.** `db_headroom.py awake` estimates monthly awake hours from your real timers and connections.
-3. **Headroom.** `db_headroom.py headroom` checks every limit you read from provider pages, dated, with ok, WARN and ALERT.
-4. **Guards.** Code, operations and account guards against surprise bills.
-5. **Past free.** Clear steps at 70, 90 and 100 percent of a limit and an upgrade memo with costs at 2x and 10x today's use.
-6. **Exit plan.** One line per store: export format, dump time and what is vendor-specific.
-
-It never quotes a free allowance from memory and never upgrades or adds a card. Those are the owner's calls.
+It writes a pick with its reasons and a list of changes. It never upgrades, never adds a card and never opens an account.
 
 </details>
 
@@ -83,6 +97,7 @@ python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py headroom
 
 ## What the script does not see
 
+`fit` assumes one app in the account, visits spread over the day and the limits of 31 December 2026.
 `db_headroom.py`: It never connects to your database: hours are an estimate from the numbers you type.
 It does not check that used and limit are in the same unit, or that the limit is still what the provider's page says.
 
@@ -115,25 +130,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/database-cost-strategist-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It reads your database config and scheduled jobs, then asks the plan's free awake hours and idle timeout. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+You get a first result from what you paste or point at, before any question. Then the skill reads `.crew/profile.md` (shared
+by every crew member) and `.crew/database-cost-strategist-agent.md` if they exist, asks at most 3 short questions with defaults and offers to
+save the answers: visits a day, the size today and anything that touches the database on a timer. Skip any question, or say "reconfigure" later. No secrets are
+stored, only environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/database-cost-strategist-agent/SKILL.md`.
+1. The skill is one folder: `skills/database-cost-strategist-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown plus one standard-library Python script: no binary, no background process and no account.
+4. The skill is Markdown, one data file and one Python script (standard library, no network). No binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
+- Never invent facts, numbers or quotes. No free limit from memory: from the file with its date or from the page today.
+- "Free" always comes with "until" and "then".
+- Never plan a customer's data on a plan that ends by date or has no backup without saying so.
+- Upgrading, a card on file and a new account are the user's decision.
+- Never suggest extra accounts to collect more free plans for one product. Many terms forbid it.
+- Stay on what they have unless a real limit is in the way.
 
 </details>
 
@@ -144,15 +162,18 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
-- "Pick a free database for this new side project and show me the headroom."
+- "Which free database should this app use?"
 - "Our free database stopped answering mid-month. Find out why."
 - "Will adding a job every 10 minutes push us past the free plan?"
+- "Neon or Supabase for a small booking app?"
 - "We are at 85 percent of the free storage cap. What now?"
 
 ## Example prompts
 
 ```text
-We have three small apps. Help me choose where each keeps its data so all stay on free plans. I will read the limits from the provider pages.
+Which free database fits my app? About 60 visits a day, 0.35 GB, grows slowly, Next.js. There is a health check every 5 minutes.
+Look at this repo, find everything that touches the database on a timer and tell me if our free plan survives it.
+Our storage is at 86 percent of the free cap. What do I move out first and what does the next step cost?
 ```
 
 ```text
@@ -279,11 +300,12 @@ Installer commands change between versions. If one fails, check it against your 
 ## Repo layout
 
 ```text
-skills/database-cost-strategist-agent/SKILL.mdthe workflow (Agent Skills format)
-AGENTS.md                         the same workflow for other agents
-skills/database-cost-strategist-agent/scripts/db_headroom.py   awake-hour estimate and headroom check
-skills/database-cost-strategist-agent/references/             billing models, choosing a store, guards
+skills/database-cost-strategist-agent/SKILL.md          the workflow (Agent Skills format)
+skills/database-cost-strategist-agent/references/       tables, templates and the worked example
+skills/database-cost-strategist-agent/scripts/          the scripts the skill runs
+examples/                         files to try the scripts on
 tests/                            plain-assert tests (python3 tests/run_all.py)
+AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   single-plugin marketplace
