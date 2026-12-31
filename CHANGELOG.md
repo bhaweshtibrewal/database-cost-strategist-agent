@@ -2,6 +2,12 @@
 
 All notable changes to Database Cost Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- The page has a new title: "Database Cost Strategist: pick a database you can still afford later". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.0
 
 - New: `db_headroom.py fit` compares ten free database plans with your visits, size, growth and timers: what runs out first, when, what happens then and the first paid month.
