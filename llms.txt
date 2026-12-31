@@ -1,6 +1,6 @@
 # Database Cost Strategist Agent
 
-> Database Cost Strategist Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It picks where each app keeps its data so it stays inside free plans: sorts providers by how they bill, checks headroom against your own limits, lists the guards that stop surprise bills and plans the step past. Free under Apache-2.0.
+> Database Cost Strategist Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See which free database lasts for your app and what the first paid month costs. Compares ten free plans with your own visits, size and timers and says what runs out first, what happens on that day, whether there is a backup and what the first paid month costs. Every limit has its link and the day it was read. Free under Apache-2.0.
 
 Database Cost Strategist Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/database-cost-strategist-agent. Apache-2.0. See NOTICE.
