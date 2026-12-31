@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Database Cost Strategist Agent: Keep each app's data inside free plans with no surprise bills. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Database Cost Strategist Agent: See which free database lasts for your app and what the first paid month costs. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Database Cost Strategist Agent: AI agent skill
 
-<h3>Find out before the month starts whether your free database will last it.</h3>
+<h3>See which free database lasts for your app and what the first paid month costs.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of db_headroom.py: a job every 5 minutes keeps a free database awake all month, and an hourly job fits." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of db_headroom.py: four free Postgres plans compared for one small app, with what runs out first and the next price." width="100%"></picture></p>
 
 </div>
 
@@ -23,9 +23,17 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>The timer that keeps it awake</h3>
+
+<img align="right" src="assets/row-1.svg" alt="The timer that keeps it awake: a captured run" width="470">
+
+A check every 5 minutes can use up a month of free hours. You see it before you deploy.
+
+<br clear="all">
+
 <h3>Every limit against your numbers</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Every limit against your numbers: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="Every limit against your numbers: a captured run" width="470">
 
 Each limit shows its share used and turns to a warning before it turns to an alert.
 
@@ -33,7 +41,7 @@ Each limit shows its share used and turns to a warning before it turns to an ale
 
 <h3>A step ready before you need it</h3>
 
-<img align="right" src="assets/row-2.svg" alt="A step ready before you need it: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="A step ready before you need it: quoted from the worked example" width="470">
 
 At 86 percent it finds what fills the space and shows the share after a move.
 
@@ -41,13 +49,13 @@ At 86 percent it finds what fills the space and shows the share after a move.
 
 <h3>Upgrade options priced at 10 times</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Upgrade options priced at 10 times: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="Upgrade options priced at 10 times: quoted from the worked example" width="470">
 
 The memo compares plans at today's size, double and ten times, so the pick holds as you grow.
 
 <br clear="all">
 
-**What it won't do:** tracking bills across cloud services (use the [Cloud Cost Controller Agent](https://github.com/bhaweshtibrewal/cloud-cost-controller-agent)) or schema, index and query work (use the [Database Engineer Agent](https://github.com/bhaweshtibrewal/database-engineer-agent)).
+**What it won't do:** bills across all cloud services (use the [Cloud Cost Controller Agent](https://github.com/bhaweshtibrewal/cloud-cost-controller-agent)) or schema and query work (use the [Database Engineer Agent](https://github.com/bhaweshtibrewal/database-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -88,18 +96,12 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/database-cost-strategist-agent
 cd database-cost-strategist-agent/examples
+python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py fit --visits-day 60 --gb 0.35 --gb-month 0.02 --timer-minutes 5 --kind postgres | grep -E "^\[|quiet|next step"
 python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py awake --timer-minutes 5 --idle-suspend 5 --busy-minutes 1 --allowance 150
-python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py awake --timer-minutes 60 --idle-suspend 5 --busy-minutes 1 --allowance 150
 python3 ../skills/database-cost-strategist-agent/scripts/db_headroom.py headroom limits.json
 ```
 
 </details>
-
-## What the script does not see
-
-`fit` assumes one app in the account, visits spread over the day and the limits of 31 December 2026.
-`db_headroom.py`: It never connects to your database: hours are an estimate from the numbers you type.
-It does not check that used and limit are in the same unit, or that the limit is still what the provider's page says.
 
 ## Quick install
 
@@ -329,6 +331,17 @@ pip install skills-ref && agentskills validate skills/database-cost-strategist-a
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the script does not see
+
+`fit` assumes one app in the account, visits spread over the day and the limits of 31 December 2026.
+`db_headroom.py`: It never connects to your database: hours are an estimate from the numbers you type.
+It does not check that used and limit are in the same unit, or that the limit is still what the provider's page says.
 
 </details>
 
