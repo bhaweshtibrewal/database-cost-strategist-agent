@@ -120,3 +120,20 @@ def test_missing_limits_and_empty_files_are_not_exit_0():
 
 def test_limits_file_with_a_byte_order_mark_is_read():
     assert cli(json.dumps({"limits": [ROW]}).encode("utf-8-sig"))[0] == 0
+
+
+# --- found on 2 Jan 2027 ------------------------------------------------------------------------------------
+def test_an_unfilled_template_row_is_not_zero_use():
+    cfg = json.loads(json.dumps(db.TEMPLATE))
+    cfg["limits"][0]["limit"] = 150  # the limit is filled in, the use is not
+    code, out = cli(cfg)
+    assert code == 3 and "0 of 150" not in out and "used is None" in out, out
+
+
+def test_a_shortened_flag_still_wins_over_the_profile():
+    with tempfile.TemporaryDirectory() as d:
+        f = pathlib.Path(d) / "profile.md"
+        f.write_text("db_free_awake_hours: 100\n")
+        code, out = awake("--held", "--allow", "1000", "--profile", str(f))
+        assert code == 0 and "of the 1000-hour allowance" in out, out
+        assert "of the 100-hour allowance" in awake("--held", "--profile", str(f))[1]

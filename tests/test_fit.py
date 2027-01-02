@@ -84,3 +84,16 @@ def test_every_provider_row_is_complete():
     for p in data["providers"]:
         assert p["link"].startswith("https://") and all(p[k] for k in ("quiet", "at_limit", "backups", "scope", "paid")), p["name"]
         assert set(p["free"]) <= set(db.WORDS) and all(per in ("day", "week", "month", "total") for _, per in p["free"].values())
+
+
+def test_an_added_provider_without_a_storage_limit_is_compared():
+    data = json.loads((ROOT / "references/providers.json").read_text())
+    row = dict(data["providers"][0], name="Mine", free={"rows_read": [1000000, "month"]}, paid={"name": "Next", "base": 9, "over": {}})
+    data["providers"].append(row)
+    keep = db.read_text
+    db.read_text = lambda path: json.dumps(data) if path == db.PROVIDERS else keep(path)
+    try:
+        code, text, err = run("--visits-day", "10", "--gb", "0.2", "--gb-month", "0.03")
+    finally:
+        db.read_text = keep
+    assert code == 0 and "11 providers compared" in text and "storage full" not in block(text, "Mine"), err

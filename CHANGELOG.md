@@ -2,6 +2,12 @@
 
 All notable changes to Database Cost Strategist Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.3
+
+- Fixed: `template` filled in 0 as your use, so a row with only the limit added was called ok. The use is empty now and such a row says NOT READ.
+- Fixed: A shortened flag such as `--allow 1000` lost against the number saved in `.crew/`. What you type wins now.
+- Fixed: `fit --gb-month` stopped with `error: 'gb'` when you had added a provider with no storage limit. That provider is compared by its other limits now.
+
 ## v0.5.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

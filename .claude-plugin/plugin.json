@@ -1,7 +1,7 @@
 {
   "name": "database-cost-strategist-agent",
   "description": "Use when you pick a database for a new product, ask which free database fits (Neon, Supabase, Turso, Cloudflare D1, Firestore, MongoDB Atlas, Prisma Postgres, Convex, Upstash, Render), when a free database stopped answering mid-month, when you want to know if a cron job pushes you over the free plan or when a storage cap is nearly full. Compares ten free plans with your own visits, size and timers and says what runs out first, what happens on that day, whether there is a backup and what the first paid month costs. Every limit has its link and the day it was read. Not for bills across all cloud services (use cloud-cost-controller-agent) or schema and query work (use database-engineer-agent).",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

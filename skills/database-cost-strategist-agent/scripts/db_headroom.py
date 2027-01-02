@@ -33,9 +33,9 @@ DAYS = 30.44  # average days in a month
 BILLING = ("awake-hours", "storage", "operations", "transfer", "users", "projects")
 TEMPLATE = {"warn": 0.7, "alert": 0.9, "limits": [
     {"product": "app-one", "provider": "PROVIDER", "billing": "awake-hours", "scope": "per project",
-     "used": 0, "limit": None, "unit": "hours/month", "read_on": "YYYY-MM-DD"},
+     "used": None, "limit": None, "unit": "hours/month", "read_on": "YYYY-MM-DD"},
     {"product": "app-one", "provider": "PROVIDER", "billing": "storage", "scope": "per project",
-     "used": 0, "limit": None, "unit": "GB", "read_on": "YYYY-MM-DD"}]}
+     "used": None, "limit": None, "unit": "GB", "read_on": "YYYY-MM-DD"}]}
 
 
 def read_text(path):
@@ -124,7 +124,7 @@ def fit(providers, a, grow=1.0) -> list[dict]:
         shares = {m: mine[m] / {"day": DAYS, "week": DAYS / 7}.get(per, 1) / free for m, (free, per) in p["free"].items()}
         worst = max(shares, key=shares.get)
         months = None
-        if a.gb_month > 0:
+        if a.gb_month > 0 and "gb" in p["free"]:
             months = max(0.0, (p["free"]["gb"][0] - mine["gb"]) / (a.gb_month * grow))
         pay, cost = p["paid"], None
         if pay.get("base") is not None:
@@ -231,7 +231,8 @@ def _with_crew_profile(argv):
     for key, (flag, sub) in CREW_KEYS.items():
         if key not in keys or (sub and sub not in rest) or "-h" in rest or "--help" in rest:
             continue
-        if any(x == flag or x.startswith(flag + "=") for x in rest):
+        typed = [x.split("=", 1)[0] for x in rest if x.startswith("--") and len(x) > 2]
+        if any(flag.startswith(x) for x in typed):  # argparse also takes a shortened flag such as --allow
             continue
         rest += [flag, keys[key]]
     return rest
