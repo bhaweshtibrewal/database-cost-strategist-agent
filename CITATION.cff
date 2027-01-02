@@ -9,21 +9,16 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/database-cost-strategist-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.1"
-date-released: 2027-01-01
+version: "0.5.2"
+date-released: 2027-01-02
 keywords:
   - "Database Cost Strategist AI agent"
   - "free tier database"
   - "database cost planning"
   - "serverless database"
   - "database cost strategist agent skill"
-  - "Claude Code skill"
+  - "AI agent skill"
   - "AI crew member"
   - "open-source AI agent"
-  - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"
